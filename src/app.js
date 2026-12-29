@@ -14,7 +14,7 @@ function text(){const s=STOPS[cur];panel.className=s.kind==='open'||s.kind==='en
  s.init?.(panel,{steps:mem?mem.steps:''});
  panel.querySelector('[data-next]')?.addEventListener('click',()=>go(cur+1));panel.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>startSim(b.dataset.run));
  [...bar.querySelectorAll('[data-i]')].forEach((b,i)=>{b.classList.toggle('done',i<cur);i===cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});bar.firstChild.disabled=!cur;bar.lastChild.disabled=cur===STOPS.length-1}
-bar.innerHTML='<button class="arrow" aria-label="Previous">←</button>'+STOPS.map((s,i)=>`<button data-i="${i}" data-n="${i&&i<12?i:i?'End':'Go'}" aria-label="${s.name}">${s.short||s.name}</button>`).join('')+'<button class="arrow" aria-label="Next">→</button>';
+bar.innerHTML='<button class="arrow" aria-label="Précédent">←</button>'+STOPS.map((s,i)=>`<button data-i="${i}" data-n="${i&&i<12?i:i?'Fin':'Go'}" aria-label="${s.name}">${s.short||s.name}</button>`).join('')+'<button class="arrow" aria-label="Suivant">→</button>';
 bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.blur();b.dataset.i?go(+b.dataset.i):go(cur+(b===bar.firstChild?-1:1))};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.type==='range'&&e.key.startsWith('Arrow'))return;
  if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(STOPS.length-1);else if(e.key==='Escape'&&sim)endSim();else if(e.key==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}});
@@ -39,7 +39,7 @@ function go(i,now){i=Math.max(0,Math.min(STOPS.length-1,i|0));if(i===cur&&!now)r
  drive=null;carX=to;if(jump){fade.classList.remove('on');scene(m)}else if(m===mode)scene(m);else{fade.classList.add('on');fadeT=setTimeout(()=>{scene(m);fade.classList.remove('on')},360)}}
 
 // ---------- live games in the valley ----------
-function startSim(kind){if(!R)return;const x=start(),path=kind==='random'?randomRun(x):trainedRun(window.DATA.q,x);drive=null;sim={kind,path,t:-.9,end:0};panel.hidden=true;hud.hidden=false;$('#hudTitle').textContent=kind==='random'?'Random agent':'Trained agent';$('#hudText').textContent=`Starts at position ${x.toFixed(2).replace('-','−')}`;aim()}
+function startSim(kind){if(!R)return;const x=start(),path=kind==='random'?randomRun(x):trainedRun(window.DATA.q,x);drive=null;sim={kind,path,t:-.9,end:0};panel.hidden=true;hud.hidden=false;$('#hudTitle').textContent=kind==='random'?'Agent au hasard':'Agent entraîné';$('#hudText').textContent=`Départ à la position ${x.toFixed(2).replace('-','−').replace('.',',')}`;aim()}
 function endSim(){sim=null;hud.hidden=true;panel.hidden=false;carX=carAt(STOPS[cur]);aim()}
 $('#hudClose').onclick=endSim;
 
@@ -54,8 +54,8 @@ let last=0,quality=1,slow=0,seen=0;
 function adapt(d){if(d>.5)return;if(++seen<20)return;slow=slow*.95+d*.05;if(seen>80&&slow>.03&&quality>.5){quality-=.25;seen=20;slow=.016;size()}}
 function frame(ms){requestAnimationFrame(frame);const t=ms/1000,dt=Math.min(.05,t-last);adapt(t-last);last=t;
  if(mode==='road'){
-  if(sim){sim.t+=dt;const p=sim.path,k=Math.max(0,Math.min(p.length-1,sim.t*25)),i=Math.floor(k),a=p[i],b=p[Math.min(i+1,p.length-1)];carX=a[0]+(b[0]-a[0])*(k-i);$('#hudSteps').textContent=`Step ${i}`;
-   if(i===p.length-1&&!sim.end){sim.end=1;$('#hudText').textContent=done(p[i])?`Flag reached. Score: −${i}`:'Time is up, flag not reached. Score: −200'}}
+  if(sim){sim.t+=dt;const p=sim.path,k=Math.max(0,Math.min(p.length-1,sim.t*25)),i=Math.floor(k),a=p[i],b=p[Math.min(i+1,p.length-1)];carX=a[0]+(b[0]-a[0])*(k-i);$('#hudSteps').textContent=`Pas ${i}`;
+   if(i===p.length-1&&!sim.end){sim.end=1;$('#hudText').textContent=done(p[i])?`Drapeau atteint. Score : −${i}`:'Temps écoulé, drapeau non atteint. Score : −200'}}
   else if(drive){drive.t+=dt/drive.d;const u=Math.min(1,drive.t),e=u*u*(3-2*u);carX=drive.a+(drive.b-drive.a)*e;if(u===1)drive=null}
   road.put(carX);road.tick(calm?0:t);const f=calm?1:1-Math.exp(-dt*2.6);cam.position.lerp(toP,f);look.lerp(toL,f);if(Math.abs(shift-toShift)>.0005){shift+=(toShift-shift)*f;view()}
   // stay above the ground while flying over a hill
@@ -68,5 +68,5 @@ async function init(){text();try{await Promise.all(['500','700'].map(w=>document
   road=buildRoad(STOPS.map((s,i)=>({...s,num:i})).filter(s=>s.x!==undefined));mem=buildMemory(window.DATA);
   orbit=new OrbitControls(cam,canvas);Object.assign(orbit,{enablePan:false,minDistance:16,maxDistance:75,maxPolarAngle:1.45,enabled:false});
   addEventListener('resize',size);size();go(+location.hash.slice(1)||0,true);road.put(carX);requestAnimationFrame(frame)}
- catch(e){R=null;console.error(e);const p=document.createElement('p');p.className='note';p.textContent='3D is not available in this browser. The explanations still work.';panel.append(p)}}
+ catch(e){R=null;console.error(e);const p=document.createElement('p');p.className='note';p.textContent='La 3D n’est pas disponible dans ce navigateur. Les explications restent accessibles.';panel.append(p)}}
 init();

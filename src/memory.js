@@ -17,5 +17,5 @@ export function buildMemory(D){
  G.add(new T.Mesh(new T.TubeGeometry(cv,500,.1,10),m('#0c1330')));const ball=(r,c,p)=>{const b=new T.Mesh(new T.SphereGeometry(r,24,18),m(c));b.position.copy(p);G.add(b);return b};
  ball(.32,'#0c1330',pt[0]);ball(.44,'#ffcf24',pt.at(-1));const mv=ball(.42,'#fff',pt[0]);
  return{sc,cells:I,steps:run.length-1,path(on){G.visible=on},tick(t){mv.position.copy(cv.getPoint(Math.min(1,(t%6.5)/5.5)))},
-  info(k){const i=k/N|0,j=k%N,x=-1.2+(i+.5)*.06,v=-.07+(j+.5)*.14/N,q=D.q[i][j],a=['push left','no push','push right'];
-   const head=`Position ${x.toFixed(2)}, velocity ${v.toFixed(3)}\n`;return D.visited[i][j]?head+q.map((n,r)=>`${a[r]}: ${n.toFixed(1)}`).join('\n')+`\nBest: ${a[best(q)]}`:head+'Never visited in training'}}}
+  info(k){const fr=(n,d)=>n.toFixed(d).replace('.',',');const i=k/N|0,j=k%N,x=-1.2+(i+.5)*.06,v=-.07+(j+.5)*.14/N,q=D.q[i][j],a=['pousser à gauche','ne rien faire','pousser à droite'];
+   const head=`Position ${fr(x,2)} ; vitesse ${fr(v,3)}\n`;return D.visited[i][j]?head+q.map((n,r)=>`${a[r]} : ${fr(n,1)}`).join('\n')+`\nMeilleure : ${a[best(q)]}`:head+'Jamais visitée pendant l’entraînement'}}}
