@@ -1,4 +1,12 @@
 import {bin} from './physics.js';
+import malek from './team/malek.jpg';
+import emna from './team/emna.jpg';
+import farah from './team/farah.jpg';
+import rahma from './team/rahma.jpg';
+import youssef from './team/youssef.jpg';
+import zeineb from './team/zeineb.jpg';
+import chahed from './team/chahed.jpg';
+const TEAM=[[malek,'Malek Mejaouel'],[emna,'Emna Benbader'],[farah,'Farah Hannechi'],[rahma,'Rahma Makni'],[youssef,'Youssef Othman'],[zeineb,'Zeineb Sghaier'],[chahed,'Chahed Bensmida']];
 const D=window.DATA,$=(r,s)=>r.querySelector(s),neg=n=>String(n).replace('-','−').replace('.',','),int=n=>n.toLocaleString('fr-FR').replace(/\s/g,'\u00a0'),f1=n=>neg((+n).toFixed(1));
 const avg=a=>a.reduce((x,y)=>x+y)/a.length;
 const svg=(w,h,s,x=0)=>`<svg viewBox="${x} 0 ${w-x} ${h}" role="img">${s}</svg>`;
@@ -10,8 +18,12 @@ const key='<p class="key"><span><i style="background:#1240e0"></i>pousser à gau
 const sx=v=>70+(v+200)*4.6;
 const axis=(y0,y1)=>[-200,-170,-140,-110].map(v=>`<line x1="${sx(v)}" x2="${sx(v)}" y1="${y0}" y2="${y1}" stroke="${v==-110?'#d92f40':'#dcd8e8'}" stroke-width="2" ${v==-110?'stroke-dasharray="6 5"':''}/>`+tx(sx(v),y1+22,neg(v),'q','middle')).join('');
 
+const ref=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+
 export const STOPS=[
 {name:'Départ',kind:'open',html:`<h1>La voiture qui a appris à se balancer</h1><p>Son moteur est trop faible pour monter la colline. Personne ne lui dit comment atteindre le drapeau. Le Q-learning tabulaire trouve le chemin.</p><div class="row"><button class="main" data-next>Démarrer</button></div>`},
+
+{name:'Équipe',kind:'page',html:`<h2>Notre équipe</h2><p>Sept étudiants d’ESPRIT, un projet de Machine Learning.</p><ul class="team">${TEAM.map(([src,n])=>`<li><img src="${src}" alt="Photo de ${n}"><b>${n}</b></li>`).join('')}</ul>`},
 
 {name:'Environnement',short:'Règles',x:-1.5,html:`<h2>Monter tout droit est impossible</h2><ul><li><b>La voiture connaît</b> sa position et sa vitesse.</li><li><b>Elle peut</b> pousser à gauche, ne rien faire ou pousser à droite.</li><li><b>Chaque pas coûte 1 point</b>, et la partie s’arrête après 200 pas.</li></ul><p>Avec des actions au hasard, les 100 parties de test ont fini à −200. Le drapeau n’a jamais été atteint.</p><div class="row"><button class="main" data-run="random">Voir une conduite au hasard</button></div>`},
 
@@ -50,7 +62,25 @@ export const STOPS=[
 {name:'Résultats finaux',short:'Final',x:.5,kind:'path',html:`<h2>Il atteint presque toujours le drapeau</h2><div class="nums"><div><b>98,9 %</b><span>drapeau atteint</span></div><div><b>−139,2</b><span>score moyen, ± 9,4</span></div></div><div class="g"></div><p>Ce sont 10 nouveaux agents, avec des graines qui n’ont pas servi à choisir les réglages. Le seuil « résolu » à −110 n’est <b>pas atteint</b>.</p><p>La ligne sombre est une partie qui traverse la mémoire de l’agent, de la vallée au drapeau, en <b data-steps></b> pas.</p><p class="note">* Réglages proches de ceux de l’article, pas son résultat publié.</p>`,
  init(r,c){$(r,'[data-steps]').textContent=c.steps;$(r,'.g').innerHTML=svg(560,150,axis(0,118)+[['Hasard',-200,'#7b719f'],['Article*',avg(D.paper),'#7b719f'],['Nous',avg(D.final),'#d92f40']].map(([n,v,c],i)=>{const y=6+i*38;return tx(-22,y+20,n,'b')+`<rect x="70" y="${y}" width="${Math.max(3,sx(v)-70)}" height="28" fill="${c}"/>`+tx(sx(v)+8,y+20,f1(v),'b')}).join(''),-28)}},
 
+{name:'Références',short:'Réf.',kind:'page',html:`<h2>Références</h2><div class="refs"><section><h3>Articles scientifiques</h3><ol>
+<li><b>Article de départ.</b> S. T. Chavali et al., <i>Modelling a Reinforcement Learning Agent for Mountain Car Problem Using Q-Learning with Tabular Discretization</i>, IEEE MysuruCon, 2022. ${ref('https://doi.org/10.1109/MysuruCon55714.2022.9972352','doi.org/10.1109/MysuruCon55714.2022.9972352')}</li>
+<li>C. Watkins et P. Dayan, <i>Q-learning</i>, Machine Learning, 1992.</li>
+<li>A. W. Moore, <i>Efficient Memory-Based Learning for Robot Control</i>, thèse, Cambridge, 1990. Origine de Mountain Car.</li>
+<li>R. S. Sutton et A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2e éd., MIT Press, 2018.</li>
+<li>R. S. Sutton, <i>Generalization in Reinforcement Learning</i>, NeurIPS 8, 1996. Tile coding.</li>
+<li>P. Henderson et al., <i>Deep Reinforcement Learning That Matters</i>, AAAI, 2018. Importance des graines.</li></ol></section>
+<section><h3>Données</h3><p>Aucun jeu de données externe. L’agent crée ses données en jouant dans <b>MountainCar-v0</b>. Nos résultats sont enregistrés en fichiers CSV dans le dépôt du projet : ${ref('https://github.com/malek-mejaouel/mountain-car-qlearning','github.com/malek-mejaouel/mountain-car-qlearning')}</p>
+<h3>Documentation technique</h3><ul>
+<li>Gymnasium, MountainCar-v0 : ${ref('https://gymnasium.farama.org/environments/classic_control/mountain_car/','gymnasium.farama.org')}</li>
+<li>M. Towers et al., <i>Gymnasium</i>, 2024 : ${ref('https://arxiv.org/abs/2407.17032','arXiv:2407.17032')}</li>
+<li>NumPy : ${ref('https://numpy.org/doc/','numpy.org/doc')}</li>
+<li>pandas : ${ref('https://pandas.pydata.org/docs/','pandas.pydata.org/docs')}</li>
+<li>Matplotlib : ${ref('https://matplotlib.org/stable/','matplotlib.org')}</li>
+<li>three.js, pour ce site : ${ref('https://threejs.org/docs/','threejs.org/docs')}</li></ul>
+<p class="note">La liste complète des 15 références est dans le rapport.</p></section></div>`},
+
 {name:'Conclusion',short:'Fin',kind:'end',html:`<h1>Ce que la voiture nous a appris</h1><p>Une simple table suffit, et la meilleure grille dépend de la durée de l’entraînement. Prochaine étape : des grilles superposées (tile coding) pour essayer de dépasser −110.</p><p>Merci. Nous sommes prêts à répondre à vos questions.</p>`}
 ];
 // French typography: no line break before : ; ? ! % »
 STOPS.forEach(s=>s.html=s.html.replace(/ ([:;?!%»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'));
+let phase=0;STOPS.forEach(s=>{if(s.x!==undefined||s.kind==='memory'||s.kind==='path')s.num=++phase});
