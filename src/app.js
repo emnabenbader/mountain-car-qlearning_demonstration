@@ -9,8 +9,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cur=0,R,road,mem,sim=null,mode='road';
 
 // ---------- text: works even if 3D is unavailable ----------
-function text(){const s=STOPS[cur];panel.className=s.kind==='open'||s.kind==='end'?'open':s.kind==='page'?'page':'';panel.innerHTML=s.html;panel.scrollTop=0;
- if(!panel.className){const w=document.createElement('div');w.className='who';const b=document.createElement('b');b.textContent=`Phase ${s.num}`;w.append(b);panel.prepend(w)}
+function text(){const s=STOPS[cur];panel.className=s.kind==='open'?'open':s.kind==='page'?'page':'';panel.innerHTML=s.html;panel.scrollTop=0;
+ if(s.num){const w=document.createElement('div');w.className='who';const b=document.createElement('b');b.textContent=`Phase ${s.num}`;w.append(b);panel.prepend(w)}
  s.init?.(panel,{steps:mem?mem.steps:''});
  panel.querySelector('[data-next]')?.addEventListener('click',()=>go(cur+1));panel.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>startSim(b.dataset.run));
  [...bar.querySelectorAll('[data-i]')].forEach((b,i)=>{b.classList.toggle('done',i<cur);i===cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});bar.firstChild.disabled=!cur;bar.lastChild.disabled=cur===STOPS.length-1}
@@ -22,10 +22,10 @@ addEventListener('hashchange',()=>{const n=+location.hash.slice(1);if(n!==cur)go
 
 // ---------- camera ----------
 const cam=new T.PerspectiveCamera(33,1,.5,500),look=new T.Vector3(),toP=new T.Vector3(),toL=new T.Vector3();let orbit,shift=0,toShift=0,carX=-1.62,drive=null,light=0;
-const isMem=s=>s.kind==='memory'||s.kind==='path',carAt=s=>s.kind==='open'||s.name==='Équipe'?-.86:s.kind==='end'||s.kind==='page'?.5:s.x;
+const isMem=s=>s.kind==='memory'||s.kind==='path',carAt=s=>s.at??(s.kind==='open'?-.86:s.kind==='end'?.5:s.x);
 const small=()=>innerWidth<=800;
 function wide(){const k=Math.max(1,1.78/(innerWidth/innerHeight));toP.set(-9,17,24+58*k);toL.set(-13,10,-6);toShift=0}
-function aim(){const s=STOPS[cur];if(sim||s.kind==='open'||s.kind==='page')return wide();if(s.kind==='end'){toP.set(14,H(.5)+7,40);toL.set(8,H(.5)+9,-8);toShift=0;return}
+function aim(){const s=STOPS[cur];if(sim||s.kind==='open'||s.kind==='page')return wide();if(s.kind==='end'){toP.set(.5*K+5,H(.5)+7,small()?48:32);toL.set(.5*K-1,H(.5)+(small()?1:4),-4);toShift=1;return}
  const x=s.x*K,y=H(s.x);toP.set(x+5,y+6.5,21);toL.set(x,y+2.6,-1);if(small()){toP.set(x+7,y+10,40);toL.set(x,y+1,-1)}toShift=1}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,1.5)*quality);R.setSize(w,h,false);cam.aspect=w/h;aim();view()}
 function view(){const w=innerWidth,h=innerHeight;if(shift<.001)cam.clearViewOffset();else if(small())cam.setViewOffset(w,h,0,h*.3*shift,w,h);else cam.setViewOffset(w,h,-Math.min(w*.42,720)/2*shift,h*.03*shift,w,h);cam.updateProjectionMatrix()}

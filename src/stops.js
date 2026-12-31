@@ -20,12 +20,42 @@ const axis=(y0,y1)=>[-200,-170,-140,-110].map(v=>`<line x1="${sx(v)}" x2="${sx(v
 
 const ref=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
+// architecture diagram: who calls whom in src/
+const archi=()=>{const box=(x,y,h,n,d,c='#f3f1f9',f='#2b2350')=>`<rect x="${x}" y="${y}" width="230" height="${h}" rx="6" fill="${c}"/><text x="${x+14}" y="${y+h/2-4}" class="b" style="fill:${f}">${n}</text><text x="${x+14}" y="${y+h/2+17}" class="q" style="fill:${f}">${d}</text>`;
+ const go=d=>`<path d="${d}" fill="none" stroke="#5d5680" stroke-width="2.5" marker-end="url(#ah)"/>`,hd=(x,s)=>tx(x,16,s,'b').replace('<text','<text style="fill:#d92f40"');
+ return `<svg viewBox="0 0 1120 392" role="img" aria-label="Les études appellent experiments.py, qui lance pipeline.py. Le pipeline utilise la grille, l’agent, l’entraînement et l’évaluation. Les résultats vont dans des fichiers CSV, puis dans les figures."><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5d5680"/></marker></defs>`
+ +hd(0,'Études')+hd(297,'Plusieurs graines')+hd(594,'Un essai')+hd(890,'Cœur de l’algorithme')
+ +box(0,34,62,'study_hyperparams.py','Teste les réglages')+box(0,134,62,'study_bins.py','Teste les bins')+box(0,234,62,'final_eval.py','Score final')
+ +box(297,134,62,'experiments.py','Répète avec chaque graine')+box(594,34,62,'config.py','Tous les réglages')+box(594,134,62,'pipeline.py','Construit, entraîne, évalue','#2b2350','#fff')
+ +[['discretize.py','Grille'],['agent.py','Q-table, ε-greedy, Bellman'],['schedules.py','Baisse de α et ε'],['train.py','Boucle des parties'],['evaluate.py','Examen sans apprentissage']].map(([n,d],i)=>box(890,34+i*72,58,n,d)).join('')
+ +box(297,300,62,'results/*.csv','Scores et réglages','#ffe9e4')+box(594,300,62,'Figures','Rapport et ce site','#ffe9e4')
+ +go('M230 65H262V152H293')+go('M230 165H293')+go('M230 265H262V178H293')+go('M527 165H590')+go('M709 96V130')+go('M824 165H862')+`<path d="M884 34H872V380H884" fill="none" stroke="#5d5680" stroke-width="2.5"/>`+go('M412 196V296')+go('M527 331H590')+'</svg>'};
+
 export const STOPS=[
 {name:'Départ',kind:'open',html:`<h1>La voiture qui a appris à se balancer</h1><p>Son moteur est trop faible pour monter la colline. Personne ne lui dit comment atteindre le drapeau. Le Q-learning tabulaire trouve le chemin.</p><div class="row"><button class="main" data-next>Démarrer</button></div>`},
 
-{name:'Équipe',kind:'page',html:`<h2>Notre équipe</h2><p>Sept étudiants d’ESPRIT, un projet de Machine Learning.</p><ul class="team">${TEAM.map(([src,n])=>`<li><img src="${src}" alt="Photo de ${n}"><b>${n}</b></li>`).join('')}</ul>`},
+{name:'Équipe',kind:'page',at:-.86,html:`<h2>Notre équipe</h2><p>Sept étudiants d’ESPRIT, un projet de Machine Learning.</p><ul class="team">${TEAM.map(([src,n])=>`<li><img src="${src}" alt="Photo de ${n}"><b>${n}</b></li>`).join('')}</ul>`},
 
-{name:'Environnement',short:'Règles',x:-1.5,html:`<h2>Monter tout droit est impossible</h2><ul><li><b>La voiture connaît</b> sa position et sa vitesse.</li><li><b>Elle peut</b> pousser à gauche, ne rien faire ou pousser à droite.</li><li><b>Chaque pas coûte 1 point</b>, et la partie s’arrête après 200 pas.</li></ul><p>Avec des actions au hasard, les 100 parties de test ont fini à −200. Le drapeau n’a jamais été atteint.</p><div class="row"><button class="main" data-run="random">Voir une conduite au hasard</button></div>`},
+{name:'Article et références',short:'Article',kind:'page',at:-.86,html:`<h2>L’article de départ et nos références</h2><div class="refs"><section><h3>L’article de départ</h3>
+<p>S. T. Chavali et al., <i>Modelling a Reinforcement Learning Agent for Mountain Car Problem Using Q-Learning with Tabular Discretization</i>, IEEE MysuruCon, 2022. ${ref('https://doi.org/10.1109/MysuruCon55714.2022.9972352','doi.org/10.1109/MysuruCon55714.2022.9972352')}</p>
+<ul><li><b>Ce qu’il fait :</b> Q-learning avec 12 bins, quatre réglages testés, score de −108.</li><li><b>Ce qui manque :</b> un seul essai par réglage, pas de nombre de parties, pas de formule de décroissance, et aucune étude du nombre de bins.</li></ul>
+<h3>Travaux liés</h3><ul>
+<li>A. W. Moore, <i>Efficient Memory-Based Learning for Robot Control</i>, thèse, Cambridge, 1990 : <b>invente Mountain Car</b>.</li>
+<li>C. Watkins et P. Dayan, <i>Q-learning</i>, Machine Learning, 1992 : <b>l’algorithme que nous utilisons</b>.</li>
+<li>R. S. Sutton, <i>Generalization in Reinforcement Learning</i>, NeurIPS 8, 1996 : <b>résout Mountain Car avec le tile coding</b>.</li>
+<li>P. Henderson et al., <i>Deep Reinforcement Learning That Matters</i>, AAAI, 2018 : <b>pourquoi il faut plusieurs graines</b>.</li>
+<li>R. S. Sutton et A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2e éd., MIT Press, 2018 : <b>le livre de référence</b>.</li></ul></section>
+<section><h3>Données</h3><p>Aucun jeu de données externe. L’agent crée ses données en jouant dans <b>MountainCar-v0</b>. Nos résultats sont enregistrés en fichiers CSV dans le dépôt du projet : ${ref('https://github.com/malek-mejaouel/mountain-car-qlearning','github.com/malek-mejaouel/mountain-car-qlearning')}</p>
+<h3>Documentation technique</h3><ul>
+<li>Gymnasium, MountainCar-v0 : ${ref('https://gymnasium.farama.org/environments/classic_control/mountain_car/','gymnasium.farama.org')}</li>
+<li>M. Towers et al., <i>Gymnasium</i>, 2024 : ${ref('https://arxiv.org/abs/2407.17032','arXiv:2407.17032')}</li>
+<li>NumPy : ${ref('https://numpy.org/doc/','numpy.org/doc')}</li>
+<li>pandas : ${ref('https://pandas.pydata.org/docs/','pandas.pydata.org/docs')}</li>
+<li>Matplotlib : ${ref('https://matplotlib.org/stable/','matplotlib.org')}</li>
+<li>three.js, pour ce site : ${ref('https://threejs.org/docs/','threejs.org/docs')}</li></ul>
+<p class="note">La liste complète des 15 références est dans le rapport.</p></section></div>`},
+
+{name:'Environnement',short:'Règles',x:-1.5,html:`<h2>Monter tout droit est impossible</h2><ul><li><b>La voiture connaît</b> sa position et sa vitesse.</li><li><b>Elle peut</b> pousser à gauche, ne rien faire ou pousser à droite.</li><li><b>Chaque pas coûte 1 point</b>, et la partie s’arrête après 200 pas.</li></ul><p>Avec des actions au hasard, les 100 parties de test ont fini à −200. Le drapeau n’a jamais été atteint.</p><h3>Nos objectifs</h3><ol><li>Apprendre à la voiture à atteindre le drapeau.</li><li>Refaire l’expérience de l’article avec plusieurs graines.</li><li>Étudier l’effet du nombre de cases de la grille.</li></ol><div class="row"><button class="main" data-run="random">Voir une conduite au hasard</button></div>`},
 
 {name:'Discrétisation',short:'Grille',x:-1.3,html:`<h2>On découpe les états en grille</h2><p>Position et vitesse ont une infinité de valeurs, mais une table est finie. On garde donc seulement la case de la voiture.</p><div class="row pick"></div><label>Position <input id="gp" type="range" min="-1.2" max="0.6" step="0.01" value="-0.5"><output></output></label><label>Vitesse <input id="gv" type="range" min="-0.07" max="0.07" step="0.001" value="0.01"><output></output></label><div class="g"></div>`,
  init(r){let n=20;const p=$(r,'#gp'),v=$(r,'#gv'),draw=()=>{const x=+p.value,y=+v.value,i=bin(x,-1.2,.6,n),j=bin(y,-.07,.07,n),S=300,c=S/n;
@@ -45,6 +75,8 @@ export const STOPS=[
 
 {name:'Pipeline',x:-.5,html:`<h2>Une seule recette, toujours les mêmes étapes</h2><ol class="flow"><li><b>Configurer</b><span>Tous les réglages sur une fiche, fixe pendant l’exécution</span></li><li><b>Construire</b><span>L’environnement, la grille et une Q-table vide</span></li><li><b>Entraîner</b><span>Des milliers de parties, une correction par pas</span></li><li><b>Évaluer</b><span>100 parties sans apprentissage</span></li><li><b>Enregistrer</b><span>Scores et réglages vont dans des fichiers de résultats</span></li></ol><p>Si deux résultats diffèrent, la cause est le réglage ou la graine, jamais une procédure différente.</p>`},
 
+{name:'Architecture',short:'Archi.',kind:'page',at:-.4,html:`<h2>Un module par rôle, un seul pipeline pour tout</h2><div class="arch">${archi()}</div><div class="facts"><p><b>Outils</b>Python, Gymnasium, NumPy, pandas, Matplotlib. Notre propre code de Q-learning, sans bibliothèque toute faite.</p><p><b>28 tests automatiques</b>Avec pytest : grille, mise à jour de Bellman, examen sans apprentissage, résultats répétables.</p><p><b>Reproductible</b>Chaque agent a son propre générateur aléatoire. Mêmes réglages et même graine : même résultat.</p></div>`},
+
 {name:'Graines',x:-.3,html:`<h2>Un seul essai peut être un coup de chance</h2><p>Une graine (<i>seed</i>) fixe le hasard, donc un essai peut être répété à l’identique. On entraîne plusieurs agents avec des graines différentes et on les compare.</p><div class="g"></div><p>Avec les mêmes réglages, les cinq agents de départ ont jusqu’à <b>55 points</b> d’écart. C’est pourquoi on donne des moyennes.</p><ul><li><b>Graines 0 à 4 :</b> choisir les réglages.</li><li><b>Graines 100 à 109 :</b> mesurer le score final.</li></ul>`,
  init(r){const b=D.baseline;$(r,'.g').innerHTML=svg(560,265,axis(5,225)+b.map((v,i)=>{const y=30+i*36;return tx(0,y+6,'Graine '+i,'q')+`<circle cx="${sx(v)}" cy="${y}" r="10" fill="#2b2350"/>`+tx(sx(v)+(v>-135?-18:18),y+6,f1(v),'b',v>-135?'end':'start')}).join('')+tx(-8,216,'Moyenne','b')+`<rect x="${sx(avg(b))-3}" y="197" width="7" height="26" fill="#d92f40"/>`+tx(sx(avg(b))+16,216,f1(avg(b)),'b'))}},
 
@@ -62,24 +94,7 @@ export const STOPS=[
 {name:'Résultats finaux',short:'Final',x:.5,kind:'path',html:`<h2>Il atteint presque toujours le drapeau</h2><div class="nums"><div><b>98,9 %</b><span>drapeau atteint</span></div><div><b>−139,2</b><span>score moyen, ± 9,4</span></div></div><div class="g"></div><p>Ce sont 10 nouveaux agents, avec des graines qui n’ont pas servi à choisir les réglages. Le seuil « résolu » à −110 n’est <b>pas atteint</b>.</p><p>La ligne sombre est une partie qui traverse la mémoire de l’agent, de la vallée au drapeau, en <b data-steps></b> pas.</p><p class="note">* Réglages proches de ceux de l’article, pas son résultat publié.</p>`,
  init(r,c){$(r,'[data-steps]').textContent=c.steps;$(r,'.g').innerHTML=svg(560,150,axis(0,118)+[['Hasard',-200,'#7b719f'],['Article*',avg(D.paper),'#7b719f'],['Nous',avg(D.final),'#d92f40']].map(([n,v,c],i)=>{const y=6+i*38;return tx(-22,y+20,n,'b')+`<rect x="70" y="${y}" width="${Math.max(3,sx(v)-70)}" height="28" fill="${c}"/>`+tx(sx(v)+8,y+20,f1(v),'b')}).join(''),-28)}},
 
-{name:'Références',short:'Réf.',kind:'page',html:`<h2>Références</h2><div class="refs"><section><h3>Articles scientifiques</h3><ol>
-<li><b>Article de départ.</b> S. T. Chavali et al., <i>Modelling a Reinforcement Learning Agent for Mountain Car Problem Using Q-Learning with Tabular Discretization</i>, IEEE MysuruCon, 2022. ${ref('https://doi.org/10.1109/MysuruCon55714.2022.9972352','doi.org/10.1109/MysuruCon55714.2022.9972352')}</li>
-<li>C. Watkins et P. Dayan, <i>Q-learning</i>, Machine Learning, 1992.</li>
-<li>A. W. Moore, <i>Efficient Memory-Based Learning for Robot Control</i>, thèse, Cambridge, 1990. Origine de Mountain Car.</li>
-<li>R. S. Sutton et A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2e éd., MIT Press, 2018.</li>
-<li>R. S. Sutton, <i>Generalization in Reinforcement Learning</i>, NeurIPS 8, 1996. Tile coding.</li>
-<li>P. Henderson et al., <i>Deep Reinforcement Learning That Matters</i>, AAAI, 2018. Importance des graines.</li></ol></section>
-<section><h3>Données</h3><p>Aucun jeu de données externe. L’agent crée ses données en jouant dans <b>MountainCar-v0</b>. Nos résultats sont enregistrés en fichiers CSV dans le dépôt du projet : ${ref('https://github.com/malek-mejaouel/mountain-car-qlearning','github.com/malek-mejaouel/mountain-car-qlearning')}</p>
-<h3>Documentation technique</h3><ul>
-<li>Gymnasium, MountainCar-v0 : ${ref('https://gymnasium.farama.org/environments/classic_control/mountain_car/','gymnasium.farama.org')}</li>
-<li>M. Towers et al., <i>Gymnasium</i>, 2024 : ${ref('https://arxiv.org/abs/2407.17032','arXiv:2407.17032')}</li>
-<li>NumPy : ${ref('https://numpy.org/doc/','numpy.org/doc')}</li>
-<li>pandas : ${ref('https://pandas.pydata.org/docs/','pandas.pydata.org/docs')}</li>
-<li>Matplotlib : ${ref('https://matplotlib.org/stable/','matplotlib.org')}</li>
-<li>three.js, pour ce site : ${ref('https://threejs.org/docs/','threejs.org/docs')}</li></ul>
-<p class="note">La liste complète des 15 références est dans le rapport.</p></section></div>`},
-
-{name:'Conclusion',short:'Fin',kind:'end',html:`<h1>Ce que la voiture nous a appris</h1><p>Une simple table suffit, et la meilleure grille dépend de la durée de l’entraînement. Prochaine étape : des grilles superposées (tile coding) pour essayer de dépasser −110.</p><p>Merci. Nous sommes prêts à répondre à vos questions.</p>`}
+{name:'Discussion et conclusion',short:'Fin',kind:'end',html:`<h2>Ce que la voiture nous a appris</h2><h3>Discussion</h3><ul><li><b>Pourquoi pas −108 ?</b> L’article ne dit pas comment il calcule son score, ni combien de parties il joue.</li><li><b>Comparaison à nuancer :</b> nos agents ont joué 15 000 parties, contre 5 000 pour la version proche de l’article.</li><li><b>Limites :</b> réglages testés un par un, avec 5 graines, et une formule de décroissance supposée.</li></ul><h3>Conclusion</h3><ul><li>Une simple table suffit pour apprendre à se balancer.</li><li>La meilleure grille dépend du temps d’entraînement.</li><li>Un seul essai ne suffit pas pour conclure.</li></ul><p><b>Prochaine étape :</b> des grilles superposées (tile coding) pour essayer de dépasser −110.</p><p class="big">Merci. Des questions ?</p>`}
 ];
 // French typography: no line break before : ; ? ! % »
 STOPS.forEach(s=>s.html=s.html.replace(/ ([:;?!%»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'));
